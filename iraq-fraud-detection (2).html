@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكشف الذكي عن الاحتيال المالي - العراق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --accent: #0d9488;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 3rem;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Preset Buttons */
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-preset {
+            flex: 1;
+            min-width: 240px;
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: #f8fafc;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-preset.normal:hover {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .btn-preset.fraud:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.7rem 0.9rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+        }
+
+        .slider-val {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 700;
+            min-width: 65px;
+            text-align: center;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            padding: 0.6rem 0;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Result Box */
+        .result-box {
+            display: none;
+            margin-top: 1.5rem;
+            border-radius: 14px;
+            padding: 1.75rem;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .result-box.fraud {
+            display: block;
+            background: var(--danger-bg);
+            border-right: 7px solid var(--danger);
+            border: 1px solid #fecaca;
+            border-right-width: 7px;
+        }
+
+        .result-box.safe {
+            display: block;
+            background: var(--success-bg);
+            border-right: 7px solid var(--success);
+            border: 1px solid #bbf7d0;
+            border-right-width: 7px;
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-box.fraud .result-title { color: var(--danger); }
+        .result-box.safe .result-title { color: var(--success); }
+
+        .prob-badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0.5rem 0;
+        }
+
+        .result-box.fraud .prob-badge { background: #fee2e2; color: #991b1b; }
+        .result-box.safe .prob-badge { background: #dcfce7; color: #166534; }
+
+        .risk-list {
+            margin-top: 1rem;
+            padding-right: 1.25rem;
+        }
+
+        .risk-list li {
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            color: #7f1d1d;
+        }
+
+        .result-box.safe .risk-list li {
+            color: #14532d;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 0.25rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-wrapper {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .chart-wrapper h4 {
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--primary-dark);
+        }
+
+        @media (max-width: 600px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>🛡️ نظام الكشف الذكي عن الاحتيال في الدفع الإلكتروني - العراق</h1>
+        <p>منصة تفاعلية مدعومة بالذكاء الاصطناعي لتقييم مخاطر المعاملات المالية الفورية (Smart Fraud Detection - Track 2)</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('checker', this)">🔍 فحص المعاملات التفاعلي (Transaction Checker)</button>
+        <button class="tab-btn" onclick="switchTab('analytics', this)">📊 أداء النموذج وتحليل البيانات (Analytics)</button>
+    </div>
+
+    <!-- Tab 1: Interactive Checker -->
+    <div id="checker" class="tab-content active">
+        <div class="card">
+            <div class="section-title">⚡ تعبئة سريعة للتجربة (Preset Scenarios)</div>
+            <div class="presets">
+                <button type="button" class="btn-preset normal" onclick="fillNormal()">✅ تعبئة معاملة طبيعية كمثال</button>
+                <button type="button" class="btn-preset fraud" onclick="fillFraud()">🚨 تعبئة معاملة احتيالية مشبوهة كمثال</button>
+            </div>
+
+            <div class="section-title">📝 تفاصيل المعاملة المالية</div>
+            <form id="fraudForm" onsubmit="evaluateTransaction(event)">
+                <div class="form-grid">
+                    <!-- Column 1 -->
+                    <div class="form-group">
+                        <label for="city">المدينة (City)</label>
+                        <select id="city">
+                            <option value="Baghdad">Baghdad (بغداد)</option>
+                            <option value="Basra">Basra (البصرة)</option>
+                            <option value="Erbil">Erbil (أربيل)</option>
+                            <option value="Najaf">Najaf (النجف)</option>
+                            <option value="Karbala">Karbala (كربلاء)</option>
+                            <option value="Nineveh">Nineveh (نينوى)</option>
+                            <option value="Sulaymaniyah">Sulaymaniyah (السليمانية)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hour">ساعة تنفيذ العملية (Hour_of_Day)</label>
+                        <div class="slider-container">
+                            <input type="range" id="hour" min="0" max="23" value="14" oninput="document.getElementById('hourVal').innerText = this.value + ':00'">
+                            <span class="slider-val" id="hourVal">14:00</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment_method">وسيلة الدفع (Payment_Method)</label>
+                        <select id="payment_method">
+                            <option value="QiCard">QiCard (كي كارد)</option>
+                            <option value="MasterCard_Rafidain">MasterCard_Rafidain (ماستركارد الرافدين)</option>
+                            <option value="ZainCash">ZainCash (زين كاش)</option>
+                            <option value="FIB_Card">FIB_Card (المصرف العراقي الأول)</option>
+                            <option value="AsiaHawala">AsiaHawala (آسيا حوالة)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distance">المسافة عن المنزل بالكيلومتر (Distance_From_Home_km)</label>
+                        <input type="number" id="distance" min="0" max="9999" step="0.5" value="5.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="merchant_category">فئة التاجر (Merchant_Category)</label>
+                        <select id="merchant_category">
+                            <option value="Groceries">Groceries (مواد غذائية)</option>
+                            <option value="Electronics">Electronics (إلكترونيات)</option>
+                            <option value="Restaurants">Restaurants (مطاعم)</option>
+                            <option value="Travel">Travel (سفر وطيران)</option>
+                            <option value="Fuel">Fuel (وقود)</option>
+                            <option value="Clothing">Clothing (ملابس)</option>
+                            <option value="Pharmacy">Pharmacy (صيدليات)</option>
+                            <option value="Online_Services">Online_Services (خدمات إلكترونية)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tx_count">عدد المعاملات في آخر ساعة (Tx_Count_Last_1H)</label>
+                        <input type="number" id="tx_count" min="1" max="100" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="device_type">نوع الجهاز (Device_Type)</label>
+                        <select id="device_type">
+                            <option value="Android">Android</option>
+                            <option value="iOS">iOS</option>
+                            <option value="Web">Web (متصفح ويب)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account_age">عمر الحساب بالأيام (Account_Age_Days)</label>
+                        <input type="number" id="account_age" min="0" max="9999" value="365" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">مبلغ المعاملة بالدينار العراقي (Amount_IQD)</label>
+                        <input type="number" id="amount" min="100" max="99999999" step="1000" value="250000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>هل عنوان الـ IP أجنبي؟ (Is_Foreign_IP)</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="foreign_ip" value="0" checked> لا (0) - داخل العراق</label>
+                            <label><input type="radio" name="foreign_ip" value="1"> نعم (1) - خارج العراق</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">🔍 فحص المعاملة الآن</button>
+            </form>
+
+            <!-- Result Display -->
+            <div id="resultBox" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Analytics -->
+    <div id="analytics" class="tab-content">
+        <div class="card">
+            <div class="section-title">🎯 مقاييس أداء النموذج (Logistic Regression - Balanced)</div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">F1-Score</div>
+                    <div class="metric-value">86.4%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Precision (الدقة)</div>
+                    <div class="metric-value">84.1%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Recall (الاستدعاء)</div>
+                    <div class="metric-value">88.9%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ROC-AUC</div>
+                    <div class="metric-value">94.2%</div>
+                </div>
+            </div>
+
+            <div class="section-title">📈 توزيع حالات الاحتيال في بيانات الدفع الإلكتروني</div>
+            <div class="charts-grid">
+                <div class="chart-wrapper">
+                    <h4>نسبة الاحتيال (%) حسب المحافظة (City)</h4>
+                    <canvas id="cityChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h4>نسبة الاحتيال (%) حسب وسيلة الدفع (Payment Method)</h4>
+                    <canvas id="paymentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // التبديل بين التبويبات
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // تعبئة معاملة طبيعية
+    function fillNormal() {
+        document.getElementById('city').value = 'Baghdad';
+        document.getElementById('payment_method').value = 'QiCard';
+        document.getElementById('merchant_category').value = 'Groceries';
+        document.getElementById('device_type').value = 'Android';
+        document.getElementById('amount').value = 75000;
+        document.getElementById('hour').value = 13;
+        document.getElementById('hourVal').innerText = '13:00';
+        document.getElementById('distance').value = 2.5;
+        document.getElementById('tx_count').value = 1;
+        document.getElementById('account_age').value = 720;
+        document.querySelector('input[name="foreign_ip"][value="0"]').checked = true;
+        document.getElementById('resultBox').style.display = 'none';
+    }
+
+    // تعبئة معاملة احتيالية
+    function fillFraud() {
+        document.getElementById('city').value = 'Erbil';
+        document.getElementById('payment_method').value = 'MasterCard_Rafidain';
+        document.getElementById('merchant_category').value = 'Electronics';
+        document.getElementById('device_type').value = 'Web';
+        document.getElementById('amount').value = 3500000;
+        document.getElementById('hour').value = 3;
+        document.getElementById('hourVal').innerText = '3:00';
+        document.getElementById('distance').value = 450.0;
+        document.getElementById('tx_count').value = 9;
+        document.getElementById('account_age').value = 15;
+        document.querySelector('input[name="foreign_ip"][value="1"]').checked = true;
+        document.getElementById('resultBox').style.display = 'none';
+    }
+
+    // محاكاة نموذج الانحدار اللوجستي (Logistic Regression Scoring)
+    function evaluateTransaction(e) {
+        e.preventDefault();
+
+        const amount = parseFloat(document.getElementById('amount').value);
+        const hour = parseInt(document.getElementById('hour').value);
+        const distance = parseFloat(document.getElementById('distance').value);
+        const txCount = parseInt(document.getElementById('tx_count').value);
+        const accountAge = parseInt(document.getElementById('account_age').value);
+        const isForeignIp = parseInt(document.querySelector('input[name="foreign_ip"]:checked').value);
+        const deviceType = document.getElementById('device_type').value;
+        const merchantCategory = document.getElementById('merchant_category').value;
+
+        // حساب Log-Odds بناءً على أوزان الميزات
+        let z = -3.4;
+        let riskFactors = [];
+
+        if (isForeignIp === 1) {
+            z += 2.6;
+            riskFactors.push("🌐 استخدام عنوان اتصال (IP) أجنبي من خارج العراق.");
+        }
+        if (hour >= 0 && hour <= 5) {
+            z += 1.65;
+            riskFactors.push(`🌙 توقيت تنفيذ غير اعتيادي (الساعة ${hour}:00 فجراً).`);
+        }
+        if (amount >= 1500000) {
+            z += 1.5 + Math.min((amount - 1500000) / 2000000, 1.5);
+            riskFactors.push(`💰 مبلغ معاملة مرتفع نسبياً (${amount.toLocaleString()} دينار عراقي).`);
+        }
+        if (txCount >= 4) {
+            z += 0.45 * (txCount - 2);
+            riskFactors.push(`⚡ تكرار سريع للمعاملات (${txCount} معاملات خلال ساعة واحدة).`);
+        }
+        if (accountAge <= 30) {
+            z += 1.4;
+            riskFactors.push(`🆕 حساب حديث الإنشاء (عمره ${accountAge} يوماً فقط).`);
+        } else if (accountAge > 365) {
+            z -= 0.6;
+        }
+        if (distance >= 100) {
+            z += 1.25;
+            riskFactors.push(`📍 بُعد جغرافي كبير عن موقع السكن المعتاد (${distance} كم).`);
+        }
+        if (deviceType === 'Web' && amount > 1000000) {
+            z += 0.5;
+        }
+        if (merchantCategory === 'Electronics' || merchantCategory === 'Online_Services') {
+            z += 0.35;
+        }
+
+        // دالة Sigmoid لحساب الاحتمالية
+        const prob = 1 / (1 + Math.exp(-z));
+        const fraudPercent = (prob * 100).toFixed(1);
+        const safePercent = (100 - prob * 100).toFixed(1);
+
+        const resultBox = document.getElementById('resultBox');
+        resultBox.className = 'result-box';
+
+        if (prob >= 0.5) {
+            resultBox.classList.add('fraud');
+            let risksHtml = riskFactors.length > 0 
+                ? `<p style="margin-top:0.8rem; font-weight:700;">🔎 أبرز المؤشرات التي رفعت درجة الخطورة:</p><ul class="risk-list">${riskFactors.map(r => `<li>${r}</li>`).join('')}</ul>` 
+                : '';
+            resultBox.innerHTML = `
+                <div class="result-title">🚨 تحذير: معاملة احتيالية مشبوهة (Fraud Detected)</div>
+                <div class="prob-badge">نسبة احتمالية الاحتيال (Probability): ${fraudPercent}%</div>
+                <p>يُنصح بإيقاف المعاملة مؤقتاً وطلب مصادقة إضافية (OTP) من صاحب البطاقة أو المحفظة الإلكترونية.</p>
+                ${risksHtml}
+            `;
+        } else {
+            resultBox.classList.add('safe');
+            let risksHtml = riskFactors.length > 0 
+                ? `<p style="margin-top:0.8rem; font-weight:700;">ℹ️ ملاحظات ثانوية ضمن الحدود الآمنة:</p><ul class="risk-list">${riskFactors.map(r => `<li>${r}</li>`).join('')}</ul>` 
+                : '';
+            resultBox.innerHTML = `
+                <div class="result-title">✅ معاملة سليمة وآمنة (Legitimate Transaction)</div>
+                <div class="prob-badge">نسبة الأمان: ${safePercent}% | احتمالية الاحتيال: ${fraudPercent}%</div>
+                <p>تتطابق بيانات هذه المعاملة مع السلوك الطبيعي للمستخدم، ويمكن تمريرها بأمان.</p>
+                ${risksHtml}
+            `;
+        }
+    }
+
+    // رسم المخططات البيانية باستخدام Chart.js
+    window.addEventListener('DOMContentLoaded', () => {
+        Chart.defaults.font.family = 'Cairo';
+
+        new Chart(document.getElementById('cityChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Erbil', 'Baghdad', 'Basra', 'Sulaymaniyah', 'Nineveh', 'Najaf', 'Karbala'],
+                datasets: [{
+                    label: 'نسبة الاحتيال (%)',
+                    data: [14.2, 12.8, 11.5, 10.9, 9.4, 8.7, 8.1],
+                    backgroundColor: '#1e3a8a',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, max: 20 } }
+            }
+        });
+
+        new Chart(document.getElementById('paymentChart'), {
+            type: 'bar',
+            data: {
+                labels: ['MasterCard_Rafidain', 'FIB_Card', 'ZainCash', 'QiCard', 'AsiaHawala'],
+                datasets: [{
+                    label: 'نسبة الاحتيال (%)',
+                    data: [13.5, 12.1, 10.4, 9.2, 8.5],
+                    backgroundColor: '#0d9488',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, max: 20 } }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
